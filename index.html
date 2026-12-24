@@ -4,15 +4,15 @@
   1. 포인트 색 바꾸기: <style> 안의 --accent, --accent-sub HEX 코드 수정
   2. 제목/곡 순서·추가·삭제: 아래 <script> 안의 INITIAL_STATE 수정
 -->
-<html lang="ko" style="--accent: #92E2C4; --accent-sub: #B0E0F6;"><head>
+<html lang="ko" style="--accent: #94CEF5; --accent-sub: #C4B8F8;"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Pure White Pastel Playlist</title>
 <style>
   :root {
     /* ★ 블로그 공유용 안내: 아래 두 줄(--accent, --accent-sub)의 HEX 코드만 바꾸면 포인트 색이 바뀝니다! */
-    --accent: #92E2C4;      /* 메인 포인트 색 (진행 바, 글로우 1) */
-    --accent-sub: #B0E0F6;  /* 서브 포인트 색 (글로우 2) */
+    --accent: #94CEF5;      /* 메인 포인트 색 (진행 바, 글로우 1) */
+    --accent-sub: #C4B8F8;  /* 서브 포인트 색 (글로우 2) */
 
     --page: #FFFFFF;
     --card: #FCFCFD;
@@ -241,10 +241,10 @@
     <div>
       <div class="top-meta">
         <span class="pl-title" id="uiTitle">Playlist</span>
-        <span class="pl-count" id="uiStatus">4 tracks</span>
+        <span class="pl-count" id="uiStatus">3 tracks</span>
       </div>
       <div class="feed" id="feed">
-    <div class="item active" onclick="select(0, true)">
+    <div class="item " onclick="select(0, true)">
       <div class="idx">1</div>
       <div class="orb"><img src="https://i.ytimg.com/vi/1_FBtoxWZjA/mqdefault.jpg" alt=""></div>
       <div class="t-body">
@@ -264,22 +264,12 @@
       
     </div>
   
-    <div class="item " onclick="select(2, true)">
+    <div class="item active" onclick="select(2, true)">
       <div class="idx">3</div>
       <div class="orb"><img src="https://i.ytimg.com/vi/vxUospjI1uA/mqdefault.jpg" alt=""></div>
       <div class="t-body">
         <div class="t-name">アンインストール</div>
         <div class="t-sub">Chiaki Ishikawa - Topic</div>
-      </div>
-      
-    </div>
-  
-    <div class="item " onclick="select(3, true)">
-      <div class="idx">4</div>
-      <div class="orb"><img src="https://i.ytimg.com/vi/Rto_mwB9c8w/mqdefault.jpg" alt=""></div>
-      <div class="t-body">
-        <div class="t-name">Shangri-La</div>
-        <div class="t-sub">angela - Topic</div>
       </div>
       
     </div>
@@ -291,10 +281,10 @@
 
       <div class="mini-player">
         <div class="mp-top">
-          <div class="mp-cover" id="mpCover"><img src="https://i.ytimg.com/vi/1_FBtoxWZjA/mqdefault.jpg" alt=""></div>
+          <div class="mp-cover" id="mpCover"><img src="https://i.ytimg.com/vi/vxUospjI1uA/mqdefault.jpg" alt=""></div>
           <div class="mp-info">
-            <div class="mp-title" id="mpTitle">Hemisphere</div>
-            <div class="mp-sub" id="mpSub">Maaya Sakamoto - Topic</div>
+            <div class="mp-title" id="mpTitle">アンインストール</div>
+            <div class="mp-sub" id="mpSub">Chiaki Ishikawa - Topic</div>
           </div>
           <div class="mp-ctrls">
             <button class="mbtn" onclick="prev()" title="Prev">‹</button>
@@ -324,30 +314,46 @@
 <script>
 const INITIAL_STATE = {
   title: "Playlist",
-  accent: '#92E2C4',
-  accentSub: '#B0E0F6',
-  tracks: [{"id":"1_FBtoxWZjA","title":"Hemisphere","sub":"Maaya Sakamoto - Topic"},{"id":"FoAtSdLv5bU","title":"disillusion","sub":"Tainaka Sachi - Topic"},{"id":"vxUospjI1uA","title":"アンインストール","sub":"Chiaki Ishikawa - Topic"},{"id":"Rto_mwB9c8w","title":"Shangri-La","sub":"angela - Topic"}]
+  accent: '#94CEF5',
+  accentSub: '#C4B8F8',
+  tracks: [{"id":"1_FBtoxWZjA","title":"Hemisphere","sub":"Maaya Sakamoto - Topic"},{"id":"FoAtSdLv5bU","title":"disillusion","sub":"Tainaka Sachi - Topic"},{"id":"vxUospjI1uA","title":"アンインストール","sub":"Chiaki Ishikawa - Topic"}]
 };
-let cur = 0, player = null, playing = false, timer = null, apiReady = false, pendingAuto = false;
+let cur = 0, player = null, playing = false, timer = null, apiReady = false, pendingAuto = false, dockRetries = 0;
 document.getElementById('uiTitle').textContent = INITIAL_STATE.title;
 
 function ensurePlayer() {
-  if (player) return;
-  if (!apiReady || typeof YT === 'undefined' || !YT.Player) {
-    setTimeout(ensurePlayer, 200);
+  const dock = document.getElementById('ytDock');
+  const existingIframe = dock ? dock.querySelector('iframe') : null;
+  if (player && existingIframe) return;
+
+  if (!apiReady || typeof YT === 'undefined' || !YT.Player || !dock || !dock.classList.contains('open')) {
+    if (dockRetries < 25) {
+      dockRetries++;
+      setTimeout(ensurePlayer, 250);
+    }
     return;
   }
+
+  player = null;
+  const activeId = INITIAL_STATE.tracks[cur]?.id || '';
+  dock.innerHTML =
+    '<a class="ext-chip" id="extLink" href="' +
+    (activeId ? 'https://www.youtube.com/watch?v=' + activeId : 'https://www.youtube.com') +
+    '" target="_blank" rel="noopener noreferrer" aria-label="Open original">↗</a><div id="yt-player"></div>';
+
   const isHttp = /^https?:$/.test(window.location.protocol);
   const vars = { playsinline: 1, rel: 0 };
   if (isHttp && window.location.origin && window.location.origin !== 'null') {
     vars.origin = window.location.origin;
   }
+
   player = new YT.Player('yt-player', {
     height: '144', width: '312',
-    videoId: INITIAL_STATE.tracks[cur]?.id || '',
+    videoId: activeId,
     playerVars: vars,
     events: {
       onReady: (e) => {
+        dockRetries = 0;
         if (pendingAuto && INITIAL_STATE.tracks[cur]) {
           pendingAuto = false;
           try { e.target.loadVideoById(INITIAL_STATE.tracks[cur].id); } catch {}
@@ -364,11 +370,22 @@ function ensurePlayer() {
       }
     }
   });
+
+  setTimeout(() => {
+    if (!dock.querySelector('iframe') && dockRetries < 25) {
+      dockRetries++;
+      player = null;
+      ensurePlayer();
+    }
+  }, 1200);
 }
 function setDockOpen(open) {
   document.getElementById('ytDock').classList.toggle('open', open);
   document.getElementById('dockOrb').classList.toggle('open', open);
-  if (open) ensurePlayer();
+  if (open) {
+    dockRetries = 0;
+    ensurePlayer();
+  }
 }
 function toggleDock() {
   setDockOpen(!document.getElementById('ytDock').classList.contains('open'));
@@ -381,7 +398,7 @@ function select(i, auto = true) {
     auto ? player.loadVideoById(t.id) : player.cueVideoById(t.id);
   } else {
     pendingAuto = auto;
-    ensurePlayer();
+    setDockOpen(true);
   }
 }
 function toggle() {
