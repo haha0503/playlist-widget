@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ko" style="--accent: #92E2C4; --accent-sub: #B0E0F6;"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pure White Pastel Playlist</title>
+<style>
+  :root {
+    /* ★ 블로그 공유용 안내: 아래 두 줄(--accent, --accent-sub)의 HEX 코드만 바꾸면 포인트 색이 바뀝니다! */
+    --accent: #92E2C4;      /* 메인 포인트 색 (진행 바, 글로우 1) */
+    --accent-sub: #B0E0F6;  /* 서브 포인트 색 (글로우 2) */
+
+    --page: #FFFFFF;
+    --card: #FCFCFD;
+    --line: #ECECEF;
+    --soft: #F5F5F7;
+    --ink: #232326;
+    --muted: #84848C;
+  }
+
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Pretendard', sans-serif; }
+  body {
+    margin: 0; padding: 32px 20px; min-height: 100vh;
+    background: var(--page); color: var(--ink);
+    display: flex; justify-content: center; align-items: flex-start; gap: 22px; flex-wrap: wrap;
+  }
+
+  /* 왼쪽 커스텀 설정 카드 */
+  .side {
+    width: 214px; background: var(--card);
+    border: 1px solid var(--line); border-radius: 26px; padding: 18px;
+  }
+  .lbl { font-size: 11px; color: var(--muted); font-weight: 600; margin: 13px 0 6px; }
+  .lbl:first-child { margin-top: 0; }
+  .side input[type="text"] {
+    width: 100%; border: 1px solid var(--line); background: #FFFFFF;
+    border-radius: 11px; padding: 8px 10px; font-size: 12px; color: var(--ink); outline: none;
+  }
+  .dots { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .dot {
+    width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line);
+    cursor: pointer; transition: transform .15s; padding: 0;
+  }
+  .dot:hover { transform: scale(1.08); }
+  .dot.on { outline: 2px solid #C6C6CE; outline-offset: 2px; }
+
+  /* 직접 색 지정 컬러 피커 */
+  .picker-wrap {
+    display: flex; align-items: center; gap: 8px; margin-top: 8px;
+    background: #FFFFFF; border: 1px solid var(--line); border-radius: 11px; padding: 5px 9px;
+  }
+  .picker-wrap input[type="color"] {
+    border: none; width: 20px; height: 20px; background: none; padding: 0; cursor: pointer;
+  }
+  .hex-txt { font-size: 11px; color: var(--muted); font-family: monospace; }
+
+  .copy-btn {
+    width: 100%; margin-top: 14px; border: 1px solid var(--line); background: #FFFFFF;
+    color: var(--ink); font-size: 11.5px; font-weight: 600; padding: 9px;
+    border-radius: 12px; cursor: pointer; transition: background .15s;
+  }
+  .copy-btn:hover { background: var(--soft); }
+
+  /* 메인 순백 플레이리스트 카드 */
+  .card {
+    width: 352px; min-height: 390px;
+    background: linear-gradient(180deg, #FAFAFB 0%, #FFFFFF 100%);
+    border: 1px solid var(--line);
+    border-radius: 34px;
+    padding: 22px 20px 18px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.024);
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+
+  .top-meta {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0 4px 12px; border-bottom: 1px solid #F2F2F4;
+  }
+  .pl-title { font-size: 13px; font-weight: 700; letter-spacing: -0.2px; color: var(--ink); }
+  .pl-count { font-size: 11px; color: var(--muted); font-weight: 500; }
+
+  /* 트랙 리스트 */
+  .feed {
+    display: flex; flex-direction: column; gap: 6px;
+    flex: 1; max-height: 225px; overflow-y: auto; padding: 10px 0;
+  }
+  .item {
+    display: flex; align-items: center; gap: 11px;
+    cursor: pointer; padding: 7px 8px; border-radius: 15px; transition: background .15s;
+  }
+  .item:hover { background: rgba(0,0,0,0.022); }
+  .item.active { background: #F7F7F9; }
+
+  .idx {
+    width: 16px; text-align: center; font-size: 11px; font-weight: 600;
+    color: var(--muted); flex-shrink: 0;
+  }
+  .item.active .idx { color: var(--accent); font-weight: 800; }
+
+  /* 은은한 파스텔 글로우 썸네일 */
+  .orb {
+    width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+    background: #FFFFFF; border: 1px solid var(--line);
+    display: grid; place-items: center; overflow: hidden;
+    box-shadow: 0 3px 12px color-mix(in srgb, var(--accent) 42%, transparent);
+    transition: transform .2s, box-shadow .2s;
+  }
+  .item:nth-child(even) .orb {
+    box-shadow: 0 3px 12px color-mix(in srgb, var(--accent-sub) 42%, transparent);
+  }
+  .item.active .orb { transform: scale(1.04); }
+  .orb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .t-body { flex: 1; min-width: 0; }
+  .t-name {
+    font-size: 12.5px; font-weight: 650; color: var(--ink);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .t-sub {
+    font-size: 11px; color: var(--muted); margin-top: 1px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .t-acts { display: flex; gap: 2px; opacity: 0; transition: opacity .15s; }
+  .item:hover .t-acts { opacity: 1; }
+  .mini {
+    border: none; background: transparent; color: var(--muted);
+    font-size: 11px; cursor: pointer; padding: 3px 5px; border-radius: 7px;
+  }
+  .mini:hover { background: #ECECEF; color: var(--ink); }
+
+  /* 접히는 링크 입력창 */
+  .add-drawer { display: none; gap: 6px; margin-bottom: 10px; }
+  .add-drawer.open { display: flex; }
+  .add-drawer input {
+    flex: 1; border: 1px solid var(--line); background: #FFFFFF;
+    border-radius: 12px; padding: 8px 11px; font-size: 11.5px; color: var(--ink); outline: none;
+  }
+  .add-drawer button {
+    border: 1px solid var(--line); background: var(--soft); color: var(--ink);
+    border-radius: 12px; padding: 0 12px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+  }
+
+  /* 하단 오리지널 미니 플레이어 바 */
+  .mini-player {
+    background: #FFFFFF;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 10px 12px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.02);
+  }
+  .mp-top {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .mp-cover {
+    width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0;
+    background: var(--soft); border: 1px solid var(--line);
+    overflow: hidden; display: grid; place-items: center; font-size: 12px; color: var(--muted);
+    box-shadow: 0 2px 10px color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+  .mp-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .mp-info { flex: 1; min-width: 0; }
+  .mp-title {
+    font-size: 12px; font-weight: 650; color: var(--ink);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .mp-sub { font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .mp-ctrls { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
+  .mbtn {
+    border: none; background: transparent; color: var(--ink);
+    width: 26px; height: 26px; border-radius: 9px; cursor: pointer;
+    font-size: 11px; display: grid; place-items: center; transition: background .15s;
+  }
+  .mbtn:hover { background: var(--soft); }
+  .mbtn.play {
+    background: color-mix(in srgb, var(--accent) 22%, #FFFFFF);
+    color: var(--ink); font-size: 10px; font-weight: 700;
+  }
+  .mbtn.add {
+    border: 1px solid var(--line); margin-left: 2px; font-size: 13px; color: var(--muted);
+  }
+
+  /* 얇은 파스텔 진행 바 */
+  .prog-track {
+    width: 100%; height: 3px; background: #F0F0F3; border-radius: 999px;
+    margin-top: 9px; overflow: hidden; cursor: pointer;
+  }
+  .prog-fill {
+    width: 0%; height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-sub));
+    border-radius: 999px; transition: width .25s linear;
+  }
+
+  .hidden-yt { position: fixed; width: 1px; height: 1px; opacity: 0.01; pointer-events: none; bottom: 0; right: 0; }
+</style>
+</head>
+<body>
+
+  <aside class="side">
+    <div class="lbl">Title</div>
+    <input type="text" id="cfgTitle" value="Playlist" oninput="sync()">
+
+    <div class="lbl">Recommended Glow</div>
+    <div class="dots">
+      <button class="dot" data-a="#F4A698" data-b="#94DDD6" style="background:linear-gradient(135deg,#FFD6CC,#C8F0EC)" title="Peach &amp; Mint" onclick="pick('#F4A698','#94DDD6',this)"></button>
+      <button class="dot" data-a="#94CEF5" data-b="#C4B8F8" style="background:linear-gradient(135deg,#CBE8FA,#DFD8FC)" title="Soda" onclick="pick('#94CEF5','#C4B8F8',this)"></button>
+      <button class="dot" data-a="#F4B2CC" data-b="#FCD4B6" style="background:linear-gradient(135deg,#FAD4E4,#FDE5D2)" title="Blush" onclick="pick('#F4B2CC','#FCD4B6',this)"></button>
+      <button class="dot on" data-a="#92E2C4" data-b="#B0E0F6" style="background:linear-gradient(135deg,#CEF3E4,#D4EEFA)" title="Mint" onclick="pick('#92E2C4','#B0E0F6',this)"></button>
+      <button class="dot" data-a="#C2B4F8" data-b="#F4BAD6" style="background:linear-gradient(135deg,#DFD8FC,#FAD8E8)" title="Lavender" onclick="pick('#C2B4F8','#F4BAD6',this)"></button>
+    </div>
+
+    <div class="lbl">Custom Point Color</div>
+    <div class="picker-wrap">
+      <input type="color" id="colPicker" value="#F4A698" oninput="customColor(this.value)">
+      <span class="hex-txt" id="hexTxt">#92E2C4</span>
+    </div>
+
+    <button class="copy-btn" onclick="copyHtml()">Copy HTML</button>
+  </aside>
+
+  <main class="card">
+    <div>
+      <div class="top-meta">
+        <span class="pl-title" id="uiTitle">Playlist</span>
+        <span class="pl-count" id="uiStatus">2 tracks</span>
+      </div>
+
+      <div class="feed" id="feed">
+    <div class="item " onclick="select(0, true)">
+      <div class="idx">1</div>
+      <div class="orb"><img src="https://i.ytimg.com/vi/rlYOsUfpi3M/mqdefault.jpg" alt=""></div>
+      <div class="t-body">
+        <div class="t-name">NEON</div>
+        <div class="t-sub">A2O - Topic</div>
+      </div>
+      <div class="t-acts">
+        <button class="mini" onclick="rename(event,0)" title="Edit">✎</button>
+        <button class="mini" onclick="del(event,0)" title="Remove">✕</button>
+      </div>
+    </div>
+  
+    <div class="item active" onclick="select(1, true)">
+      <div class="idx">2</div>
+      <div class="orb"><img src="https://i.ytimg.com/vi/XDzGoMtSqZA/mqdefault.jpg" alt=""></div>
+      <div class="t-body">
+        <div class="t-name">It's Me</div>
+        <div class="t-sub">ILLIT - Topic</div>
+      </div>
+      <div class="t-acts">
+        <button class="mini" onclick="rename(event,1)" title="Edit">✎</button>
+        <button class="mini" onclick="del(event,1)" title="Remove">✕</button>
+      </div>
+    </div>
+  </div>
+    </div>
+
+    <div>
+      <div class="add-drawer open" id="drawer">
+        <input id="ytInput" placeholder="YouTube URL 붙여넣기..." onkeydown="if(event.key==='Enter')addTrack()">
+        <button onclick="addTrack()">Add</button>
+      </div>
+
+      <!-- 하단 미니 플레이리스트 바 -->
+      <div class="mini-player">
+        <div class="mp-top">
+          <div class="mp-cover" id="mpCover"><img src="https://i.ytimg.com/vi/XDzGoMtSqZA/mqdefault.jpg" alt=""></div>
+          <div class="mp-info">
+            <div class="mp-title" id="mpTitle">It's Me</div>
+            <div class="mp-sub" id="mpSub">ILLIT - Topic</div>
+          </div>
+          <div class="mp-ctrls">
+            <button class="mbtn" onclick="prev()" title="Prev">‹</button>
+            <button class="mbtn play" id="playBtn" onclick="toggle()" title="Play">▶</button>
+            <button class="mbtn" onclick="next()" title="Next">›</button>
+            <button class="mbtn add" onclick="toggleDrawer()" title="Add YouTube">+</button>
+          </div>
+        </div>
+        <div class="prog-track" onclick="seek(event)">
+          <div class="prog-fill" id="progFill"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="hidden-yt"><iframe id="yt-player" frameborder="0" allowfullscreen="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" title="YouTube video player" width="1" height="1" src="https://www.youtube.com/embed/jfKfPfyJRdk?playsinline=1&amp;enablejsapi=1&amp;widgetid=1&amp;forigin=file%3A%2F%2F%2FC%3A%2FUsers%2FKGA1%2FDesktop%2F1%25EC%25B0%25A8.html&amp;aoriginsup=1&amp;vf=1"></iframe></div>
+
+<script type="text/javascript" id="www-widgetapi-script" src="https://www.youtube.com/s/player/e03ac44d/www-widgetapi.vflset/www-widgetapi.js" async=""></script><script src="https://www.youtube.com/iframe_api"></script>
+<script>
+const KEY = 'pure_pastel_pl_final_v1';
+let state = JSON.parse(localStorage.getItem(KEY) || 'null') || {
+  title: 'Playlist',
+  accent: '#F4A698',
+  accentSub: '#94DDD6',
+  tracks: [
+    { id: 'jfKfPfyJRdk', title: 'lofi hip hop radio', sub: 'beats to relax and study to' }
+  ]
+};
+let cur = 0, player = null, playing = false, timer = null;
+
+function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+
+function applyColors() {
+  document.documentElement.style.setProperty('--accent', state.accent);
+  document.documentElement.style.setProperty('--accent-sub', state.accentSub);
+  document.getElementById('colPicker').value = state.accent;
+  document.getElementById('hexTxt').textContent = state.accent.toUpperCase();
+}
+
+function sync() {
+  state.title = document.getElementById('cfgTitle').value || 'Playlist';
+  document.getElementById('uiTitle').textContent = state.title;
+  save();
+}
+
+function pick(a, b, el) {
+  state.accent = a;
+  state.accentSub = b;
+  applyColors();
+  document.querySelectorAll('.dot').forEach(d => d.classList.toggle('on', d === el));
+  save();
+}
+
+function customColor(hex) {
+  state.accent = hex;
+  state.accentSub = hex;
+  applyColors();
+  document.querySelectorAll('.dot').forEach(d => d.classList.remove('on'));
+  save();
+}
+
+function toggleDrawer() {
+  const d = document.getElementById('drawer');
+  d.classList.toggle('open');
+  if (d.classList.contains('open')) document.getElementById('ytInput').focus();
+}
+
+function parseId(url) {
+  const m = url.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);
+  return m ? m[1] : null;
+}
+
+async function addTrack() {
+  const inp = document.getElementById('ytInput');
+  const id = parseId(inp.value.trim());
+  if (!id) return;
+  inp.value = '';
+  let title = id, sub = 'YouTube';
+  try {
+    const r = await fetch(`https://noembed.com/embed?url=https://www.youtube.com/watch?v=${id}`);
+    const j = await r.json();
+    if (j.title) title = j.title;
+    if (j.author_name) sub = j.author_name;
+  } catch {}
+  state.tracks.push({ id, title, sub });
+  save();
+  select(state.tracks.length - 1, true);
+}
+
+function rename(e, i) {
+  e.stopPropagation();
+  const t = state.tracks[i];
+  if (!t) return;
+  const v = prompt('Title', t.title);
+  if (v && v.trim()) { t.title = v.trim(); save(); render(); }
+}
+
+function del(e, i) {
+  e.stopPropagation();
+  state.tracks.splice(i, 1);
+  if (cur >= state.tracks.length) cur = Math.max(0, state.tracks.length - 1);
+  save(); render();
+}
+
+function select(i, auto = true) {
+  cur = i;
+  render();
+  const t = state.tracks[cur];
+  if (player && player.loadVideoById && t) {
+    auto ? player.loadVideoById(t.id) : player.cueVideoById(t.id);
+  }
+}
+
+function toggle() {
+  if (!player || !player.getPlayerState || !state.tracks.length) return;
+  playing ? player.pauseVideo() : player.playVideo();
+}
+function prev() { if (state.tracks.length) select((cur - 1 + state.tracks.length) % state.tracks.length, true); }
+function next() { if (state.tracks.length) select((cur + 1) % state.tracks.length, true); }
+
+function seek(e) {
+  if (!player || !player.getDuration) return;
+  const dur = player.getDuration();
+  if (!dur) return;
+  const rect = e.currentTarget.getBoundingClientRect();
+  const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+  player.seekTo(dur * ratio, true);
+}
+
+function startProgress() {
+  clearInterval(timer);
+  timer = setInterval(() => {
+    if (!player || !player.getCurrentTime || !player.getDuration) return;
+    const dur = player.getDuration();
+    const curT = player.getCurrentTime();
+    document.getElementById('progFill').style.width = dur > 0 ? `${(curT / dur) * 100}%` : '35%';
+  }, 500);
+}
+
+function render() {
+  document.getElementById('uiStatus').textContent = playing ? 'now playing' : `${state.tracks.length} tracks`;
+  document.getElementById('playBtn').textContent = playing ? '❚❚' : '▶';
+
+  const active = state.tracks[cur];
+  const mpCov = document.getElementById('mpCover');
+  if (active) {
+    mpCov.innerHTML = `<img src="https://i.ytimg.com/vi/${active.id}/mqdefault.jpg" alt="" />`;
+    document.getElementById('mpTitle').textContent = active.title;
+    document.getElementById('mpSub').textContent = active.sub;
+  } else {
+    mpCov.innerHTML = '♪';
+    document.getElementById('mpTitle').textContent = 'Empty';
+    document.getElementById('mpSub').textContent = 'Press + to add music';
+  }
+
+  const feed = document.getElementById('feed');
+  if (!state.tracks.length) {
+    feed.innerHTML = `
+      <div class="item" onclick="toggleDrawer()">
+        <div class="orb">♪</div>
+        <div class="t-body">
+          <div class="t-name">No tracks yet</div>
+          <div class="t-sub">Press + in the player bar below</div>
+        </div>
+      </div>`;
+    return;
+  }
+
+  feed.innerHTML = state.tracks.map((t, i) => `
+    <div class="item ${i === cur ? 'active' : ''}" onclick="select(${i}, true)">
+      <div class="idx">${i === cur && playing ? '♪' : i + 1}</div>
+      <div class="orb"><img src="https://i.ytimg.com/vi/${t.id}/mqdefault.jpg" alt="" /></div>
+      <div class="t-body">
+        <div class="t-name">${t.title}</div>
+        <div class="t-sub">${t.sub}</div>
+      </div>
+      <div class="t-acts">
+        <button class="mini" onclick="rename(event,${i})" title="Edit">✎</button>
+        <button class="mini" onclick="del(event,${i})" title="Remove">✕</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function onYouTubeIframeAPIReady() {
+  player = new YT.Player('yt-player', {
+    height: '1', width: '1',
+    videoId: state.tracks[0]?.id || 'jfKfPfyJRdk',
+    playerVars: { playsinline: 1 },
+    events: {
+      onStateChange: (e) => {
+        playing = (e.data === YT.PlayerState.PLAYING);
+        render();
+        if (playing) startProgress();
+        else clearInterval(timer);
+        if (e.data === YT.PlayerState.ENDED) next();
+      }
+    }
+  });
+}
+
+function copyHtml() {
+  // 현재 선택된 색상이 반영된 상태로 전체 HTML 복사
+  const clone = document.documentElement.cloneNode(true);
+  const styleEl = clone.querySelector('style');
+  styleEl.textContent = styleEl.textContent
+    .replace(/--accent:\s*#[0-9a-fA-F]{6};/, `--accent: ${state.accent};`)
+    .replace(/--accent-sub:\s*#[0-9a-fA-F]{6};/, `--accent-sub: ${state.accentSub};`);
+  navigator.clipboard?.writeText('<!DOCTYPE html>\n' + clone.outerHTML);
+  alert('현재 색상이 반영된 HTML 코드가 복사되었어요!');
+}
+
+document.getElementById('cfgTitle').value = state.title;
+applyColors();
+sync();
+render();
+</script>
+
+
+</body></html>
