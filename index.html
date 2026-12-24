@@ -67,6 +67,7 @@
 
   /* 메인 순백 플레이리스트 카드 */
   .card {
+    position: relative; z-index: 2;
     width: 352px; min-height: 390px;
     background: linear-gradient(180deg, #FAFAFB 0%, #FFFFFF 100%);
     border: 1px solid var(--line);
@@ -195,7 +196,11 @@
     border-radius: 999px; transition: width .25s linear;
   }
 
-  .hidden-yt { position: fixed; width: 1px; height: 1px; opacity: 0.01; pointer-events: none; bottom: 0; right: 0; }
+  /* 유튜브 최소 규격(200x200)을 만족시키면서 카드 뒤로 숨긴 레이어 */
+  .hidden-yt {
+    position: fixed; width: 200px; height: 200px;
+    opacity: 0.001; pointer-events: none; z-index: 1; top: 40px; left: 50%; transform: translateX(-50%);
+  }
 </style>
 </head>
 <body>
@@ -208,7 +213,6 @@
         <span class="pl-title" id="uiTitle">Playlist</span>
         <span class="pl-count" id="uiStatus">2 tracks</span>
       </div>
-
       <div class="feed" id="feed">
     <div class="item active" onclick="select(0, true)">
       <div class="idx">1</div>
@@ -235,7 +239,6 @@
     <div>
       
 
-      <!-- 하단 미니 플레이리스트 바 -->
       <div class="mini-player">
         <div class="mp-top">
           <div class="mp-cover" id="mpCover"><img src="https://i.ytimg.com/vi/rlYOsUfpi3M/mqdefault.jpg" alt=""></div>
@@ -263,7 +266,8 @@
 
 
 
-<div class="hidden-yt"><div id="yt-player"></div></div><script src="https://www.youtube.com/iframe_api"></script>
+<div class="hidden-yt"><div id="yt-player"></div></div>
+<script src="https://www.youtube.com/iframe_api"></script>
 <script>
 const INITIAL_STATE = {
   title: "Playlist",
@@ -274,10 +278,6 @@ const INITIAL_STATE = {
 let cur = 0, player = null, playing = false, timer = null;
 document.getElementById('uiTitle').textContent = INITIAL_STATE.title;
 
-function parseId(url) {
-  const m = url.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);
-  return m ? m[1] : null;
-}
 function select(i, auto = true) {
   cur = i; render();
   const t = INITIAL_STATE.tracks[cur];
@@ -321,10 +321,14 @@ function render() {
   ).join('');
 }
 function onYouTubeIframeAPIReady() {
+  const vars = { playsinline: 1, rel: 0, enablejsapi: 1 };
+  if (/^https?:$/.test(window.location.protocol) && window.location.origin !== 'null') {
+    vars.origin = window.location.origin;
+  }
   player = new YT.Player('yt-player', {
-    height: '1', width: '1',
+    height: '200', width: '200',
     videoId: INITIAL_STATE.tracks[0]?.id || '',
-    playerVars: { playsinline: 1 },
+    playerVars: vars,
     events: {
       onStateChange: (e) => {
         playing = e.data === YT.PlayerState.PLAYING;
