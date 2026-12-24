@@ -212,7 +212,7 @@
     position: relative;
     display: none;
     width: 100%;
-    height: 136px;
+    height: 144px;
     border-radius: 18px;
     overflow: hidden;
     border: 1px solid var(--line);
@@ -241,25 +241,45 @@
     <div>
       <div class="top-meta">
         <span class="pl-title" id="uiTitle">Playlist</span>
-        <span class="pl-count" id="uiStatus">2 tracks</span>
+        <span class="pl-count" id="uiStatus">4 tracks</span>
       </div>
       <div class="feed" id="feed">
-    <div class="item " onclick="select(0, true)">
+    <div class="item active" onclick="select(0, true)">
       <div class="idx">1</div>
-      <div class="orb"><img src="https://i.ytimg.com/vi/XDzGoMtSqZA/mqdefault.jpg" alt=""></div>
+      <div class="orb"><img src="https://i.ytimg.com/vi/1_FBtoxWZjA/mqdefault.jpg" alt=""></div>
       <div class="t-body">
-        <div class="t-name">It's Me</div>
-        <div class="t-sub">ILLIT - Topic</div>
+        <div class="t-name">Hemisphere</div>
+        <div class="t-sub">Maaya Sakamoto - Topic</div>
       </div>
       
     </div>
   
-    <div class="item active" onclick="select(1, true)">
+    <div class="item " onclick="select(1, true)">
       <div class="idx">2</div>
-      <div class="orb"><img src="https://i.ytimg.com/vi/rlYOsUfpi3M/mqdefault.jpg" alt=""></div>
+      <div class="orb"><img src="https://i.ytimg.com/vi/FoAtSdLv5bU/mqdefault.jpg" alt=""></div>
       <div class="t-body">
-        <div class="t-name">NEON</div>
-        <div class="t-sub">A2O - Topic</div>
+        <div class="t-name">disillusion</div>
+        <div class="t-sub">Tainaka Sachi - Topic</div>
+      </div>
+      
+    </div>
+  
+    <div class="item " onclick="select(2, true)">
+      <div class="idx">3</div>
+      <div class="orb"><img src="https://i.ytimg.com/vi/vxUospjI1uA/mqdefault.jpg" alt=""></div>
+      <div class="t-body">
+        <div class="t-name">アンインストール</div>
+        <div class="t-sub">Chiaki Ishikawa - Topic</div>
+      </div>
+      
+    </div>
+  
+    <div class="item " onclick="select(3, true)">
+      <div class="idx">4</div>
+      <div class="orb"><img src="https://i.ytimg.com/vi/Rto_mwB9c8w/mqdefault.jpg" alt=""></div>
+      <div class="t-body">
+        <div class="t-name">Shangri-La</div>
+        <div class="t-sub">angela - Topic</div>
       </div>
       
     </div>
@@ -271,10 +291,10 @@
 
       <div class="mini-player">
         <div class="mp-top">
-          <div class="mp-cover" id="mpCover"><img src="https://i.ytimg.com/vi/rlYOsUfpi3M/mqdefault.jpg" alt=""></div>
+          <div class="mp-cover" id="mpCover"><img src="https://i.ytimg.com/vi/1_FBtoxWZjA/mqdefault.jpg" alt=""></div>
           <div class="mp-info">
-            <div class="mp-title" id="mpTitle">NEON</div>
-            <div class="mp-sub" id="mpSub">A2O - Topic</div>
+            <div class="mp-title" id="mpTitle">Hemisphere</div>
+            <div class="mp-sub" id="mpSub">Maaya Sakamoto - Topic</div>
           </div>
           <div class="mp-ctrls">
             <button class="mbtn" onclick="prev()" title="Prev">‹</button>
@@ -306,28 +326,41 @@ const INITIAL_STATE = {
   title: "Playlist",
   accent: '#92E2C4',
   accentSub: '#B0E0F6',
-  tracks: [{"id":"XDzGoMtSqZA","title":"It's Me","sub":"ILLIT - Topic"},{"id":"rlYOsUfpi3M","title":"NEON","sub":"A2O - Topic"}]
+  tracks: [{"id":"1_FBtoxWZjA","title":"Hemisphere","sub":"Maaya Sakamoto - Topic"},{"id":"FoAtSdLv5bU","title":"disillusion","sub":"Tainaka Sachi - Topic"},{"id":"vxUospjI1uA","title":"アンインストール","sub":"Chiaki Ishikawa - Topic"},{"id":"Rto_mwB9c8w","title":"Shangri-La","sub":"angela - Topic"}]
 };
-let cur = 0, player = null, playing = false, timer = null, apiReady = false;
+let cur = 0, player = null, playing = false, timer = null, apiReady = false, pendingAuto = false;
 document.getElementById('uiTitle').textContent = INITIAL_STATE.title;
 
 function ensurePlayer() {
-  if (!apiReady || player) return;
+  if (player) return;
+  if (!apiReady || typeof YT === 'undefined' || !YT.Player) {
+    setTimeout(ensurePlayer, 200);
+    return;
+  }
   const isHttp = /^https?:$/.test(window.location.protocol);
   const vars = { playsinline: 1, rel: 0 };
   if (isHttp && window.location.origin && window.location.origin !== 'null') {
     vars.origin = window.location.origin;
   }
   player = new YT.Player('yt-player', {
-    height: '136', width: '312',
+    height: '144', width: '312',
     videoId: INITIAL_STATE.tracks[cur]?.id || '',
     playerVars: vars,
     events: {
+      onReady: (e) => {
+        if (pendingAuto && INITIAL_STATE.tracks[cur]) {
+          pendingAuto = false;
+          try { e.target.loadVideoById(INITIAL_STATE.tracks[cur].id); } catch {}
+        }
+      },
       onStateChange: (e) => {
         playing = e.data === YT.PlayerState.PLAYING;
         render();
         playing ? startProgress() : clearInterval(timer);
         if (e.data === YT.PlayerState.ENDED) next();
+      },
+      onError: () => {
+        setDockOpen(true);
       }
     }
   });
@@ -343,17 +376,25 @@ function toggleDock() {
 function select(i, auto = true) {
   cur = i; render();
   const t = INITIAL_STATE.tracks[cur];
-  if (player && player.loadVideoById && t) auto ? player.loadVideoById(t.id) : player.cueVideoById(t.id);
+  if (!t) return;
+  if (player && player.loadVideoById) {
+    auto ? player.loadVideoById(t.id) : player.cueVideoById(t.id);
+  } else {
+    pendingAuto = auto;
+    ensurePlayer();
+  }
 }
 function toggle() {
-  if (!player || !player.getPlayerState || !INITIAL_STATE.tracks.length) {
+  if (!INITIAL_STATE.tracks.length) return;
+  if (!player || !player.getPlayerState) {
+    pendingAuto = true;
     setDockOpen(true);
     return;
   }
   if (playing) {
     player.pauseVideo();
   } else {
-    player.playVideo();
+    try { player.playVideo(); } catch {}
     setTimeout(() => { if (!playing) setDockOpen(true); }, 600);
   }
 }
