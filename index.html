@@ -1,4 +1,9 @@
 <!DOCTYPE html>
+<!--
+  [수정 가이드]
+  1. 포인트 색 바꾸기: <style> 안의 --accent, --accent-sub HEX 코드 수정
+  2. 제목/곡 순서·추가·삭제: 아래 <script> 안의 INITIAL_STATE 수정
+-->
 <html lang="ko" style="--accent: #92E2C4; --accent-sub: #B0E0F6;"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -195,27 +200,7 @@
 </head>
 <body>
 
-  <aside class="side">
-    <div class="lbl">Title</div>
-    <input type="text" id="cfgTitle" value="Playlist" oninput="sync()">
-
-    <div class="lbl">Recommended Glow</div>
-    <div class="dots">
-      <button class="dot" data-a="#F4A698" data-b="#94DDD6" style="background:linear-gradient(135deg,#FFD6CC,#C8F0EC)" title="Peach &amp; Mint" onclick="pick('#F4A698','#94DDD6',this)"></button>
-      <button class="dot" data-a="#94CEF5" data-b="#C4B8F8" style="background:linear-gradient(135deg,#CBE8FA,#DFD8FC)" title="Soda" onclick="pick('#94CEF5','#C4B8F8',this)"></button>
-      <button class="dot" data-a="#F4B2CC" data-b="#FCD4B6" style="background:linear-gradient(135deg,#FAD4E4,#FDE5D2)" title="Blush" onclick="pick('#F4B2CC','#FCD4B6',this)"></button>
-      <button class="dot on" data-a="#92E2C4" data-b="#B0E0F6" style="background:linear-gradient(135deg,#CEF3E4,#D4EEFA)" title="Mint" onclick="pick('#92E2C4','#B0E0F6',this)"></button>
-      <button class="dot" data-a="#C2B4F8" data-b="#F4BAD6" style="background:linear-gradient(135deg,#DFD8FC,#FAD8E8)" title="Lavender" onclick="pick('#C2B4F8','#F4BAD6',this)"></button>
-    </div>
-
-    <div class="lbl">Custom Point Color</div>
-    <div class="picker-wrap">
-      <input type="color" id="colPicker" value="#F4A698" oninput="customColor(this.value)">
-      <span class="hex-txt" id="hexTxt">#92E2C4</span>
-    </div>
-
-    <button class="copy-btn" onclick="copyHtml()">Copy HTML</button>
-  </aside>
+  
 
   <main class="card">
     <div>
@@ -225,53 +210,44 @@
       </div>
 
       <div class="feed" id="feed">
-    <div class="item " onclick="select(0, true)">
+    <div class="item active" onclick="select(0, true)">
       <div class="idx">1</div>
       <div class="orb"><img src="https://i.ytimg.com/vi/rlYOsUfpi3M/mqdefault.jpg" alt=""></div>
       <div class="t-body">
         <div class="t-name">NEON</div>
         <div class="t-sub">A2O - Topic</div>
       </div>
-      <div class="t-acts">
-        <button class="mini" onclick="rename(event,0)" title="Edit">✎</button>
-        <button class="mini" onclick="del(event,0)" title="Remove">✕</button>
-      </div>
+      
     </div>
   
-    <div class="item active" onclick="select(1, true)">
+    <div class="item " onclick="select(1, true)">
       <div class="idx">2</div>
       <div class="orb"><img src="https://i.ytimg.com/vi/XDzGoMtSqZA/mqdefault.jpg" alt=""></div>
       <div class="t-body">
         <div class="t-name">It's Me</div>
         <div class="t-sub">ILLIT - Topic</div>
       </div>
-      <div class="t-acts">
-        <button class="mini" onclick="rename(event,1)" title="Edit">✎</button>
-        <button class="mini" onclick="del(event,1)" title="Remove">✕</button>
-      </div>
+      
     </div>
   </div>
     </div>
 
     <div>
-      <div class="add-drawer open" id="drawer">
-        <input id="ytInput" placeholder="YouTube URL 붙여넣기..." onkeydown="if(event.key==='Enter')addTrack()">
-        <button onclick="addTrack()">Add</button>
-      </div>
+      
 
       <!-- 하단 미니 플레이리스트 바 -->
       <div class="mini-player">
         <div class="mp-top">
-          <div class="mp-cover" id="mpCover"><img src="https://i.ytimg.com/vi/XDzGoMtSqZA/mqdefault.jpg" alt=""></div>
+          <div class="mp-cover" id="mpCover"><img src="https://i.ytimg.com/vi/rlYOsUfpi3M/mqdefault.jpg" alt=""></div>
           <div class="mp-info">
-            <div class="mp-title" id="mpTitle">It's Me</div>
-            <div class="mp-sub" id="mpSub">ILLIT - Topic</div>
+            <div class="mp-title" id="mpTitle">NEON</div>
+            <div class="mp-sub" id="mpSub">A2O - Topic</div>
           </div>
           <div class="mp-ctrls">
             <button class="mbtn" onclick="prev()" title="Prev">‹</button>
             <button class="mbtn play" id="playBtn" onclick="toggle()" title="Play">▶</button>
             <button class="mbtn" onclick="next()" title="Next">›</button>
-            <button class="mbtn add" onclick="toggleDrawer()" title="Add YouTube">+</button>
+            
           </div>
         </div>
         <div class="prog-track" onclick="seek(event)">
@@ -281,208 +257,84 @@
     </div>
   </main>
 
-  <div class="hidden-yt"><iframe id="yt-player" frameborder="0" allowfullscreen="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" title="YouTube video player" width="1" height="1" src="https://www.youtube.com/embed/jfKfPfyJRdk?playsinline=1&amp;enablejsapi=1&amp;widgetid=1&amp;forigin=file%3A%2F%2F%2FC%3A%2FUsers%2FKGA1%2FDesktop%2F1%25EC%25B0%25A8.html&amp;aoriginsup=1&amp;vf=1"></iframe></div>
+  
 
-<script type="text/javascript" id="www-widgetapi-script" src="https://www.youtube.com/s/player/e03ac44d/www-widgetapi.vflset/www-widgetapi.js" async=""></script><script src="https://www.youtube.com/iframe_api"></script>
+
+
+
+
+<div class="hidden-yt"><div id="yt-player"></div></div><script src="https://www.youtube.com/iframe_api"></script>
 <script>
-const KEY = 'pure_pastel_pl_final_v1';
-let state = JSON.parse(localStorage.getItem(KEY) || 'null') || {
-  title: 'Playlist',
-  accent: '#F4A698',
-  accentSub: '#94DDD6',
-  tracks: [
-    { id: 'jfKfPfyJRdk', title: 'lofi hip hop radio', sub: 'beats to relax and study to' }
-  ]
+const INITIAL_STATE = {
+  title: "Playlist",
+  accent: '#92E2C4',
+  accentSub: '#B0E0F6',
+  tracks: [{"id":"rlYOsUfpi3M","title":"NEON","sub":"A2O - Topic"},{"id":"XDzGoMtSqZA","title":"It's Me","sub":"ILLIT - Topic"}]
 };
 let cur = 0, player = null, playing = false, timer = null;
-
-function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
-
-function applyColors() {
-  document.documentElement.style.setProperty('--accent', state.accent);
-  document.documentElement.style.setProperty('--accent-sub', state.accentSub);
-  document.getElementById('colPicker').value = state.accent;
-  document.getElementById('hexTxt').textContent = state.accent.toUpperCase();
-}
-
-function sync() {
-  state.title = document.getElementById('cfgTitle').value || 'Playlist';
-  document.getElementById('uiTitle').textContent = state.title;
-  save();
-}
-
-function pick(a, b, el) {
-  state.accent = a;
-  state.accentSub = b;
-  applyColors();
-  document.querySelectorAll('.dot').forEach(d => d.classList.toggle('on', d === el));
-  save();
-}
-
-function customColor(hex) {
-  state.accent = hex;
-  state.accentSub = hex;
-  applyColors();
-  document.querySelectorAll('.dot').forEach(d => d.classList.remove('on'));
-  save();
-}
-
-function toggleDrawer() {
-  const d = document.getElementById('drawer');
-  d.classList.toggle('open');
-  if (d.classList.contains('open')) document.getElementById('ytInput').focus();
-}
+document.getElementById('uiTitle').textContent = INITIAL_STATE.title;
 
 function parseId(url) {
   const m = url.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);
   return m ? m[1] : null;
 }
-
-async function addTrack() {
-  const inp = document.getElementById('ytInput');
-  const id = parseId(inp.value.trim());
-  if (!id) return;
-  inp.value = '';
-  let title = id, sub = 'YouTube';
-  try {
-    const r = await fetch(`https://noembed.com/embed?url=https://www.youtube.com/watch?v=${id}`);
-    const j = await r.json();
-    if (j.title) title = j.title;
-    if (j.author_name) sub = j.author_name;
-  } catch {}
-  state.tracks.push({ id, title, sub });
-  save();
-  select(state.tracks.length - 1, true);
-}
-
-function rename(e, i) {
-  e.stopPropagation();
-  const t = state.tracks[i];
-  if (!t) return;
-  const v = prompt('Title', t.title);
-  if (v && v.trim()) { t.title = v.trim(); save(); render(); }
-}
-
-function del(e, i) {
-  e.stopPropagation();
-  state.tracks.splice(i, 1);
-  if (cur >= state.tracks.length) cur = Math.max(0, state.tracks.length - 1);
-  save(); render();
-}
-
 function select(i, auto = true) {
-  cur = i;
-  render();
-  const t = state.tracks[cur];
-  if (player && player.loadVideoById && t) {
-    auto ? player.loadVideoById(t.id) : player.cueVideoById(t.id);
-  }
+  cur = i; render();
+  const t = INITIAL_STATE.tracks[cur];
+  if (player && player.loadVideoById && t) auto ? player.loadVideoById(t.id) : player.cueVideoById(t.id);
 }
-
 function toggle() {
-  if (!player || !player.getPlayerState || !state.tracks.length) return;
+  if (!player || !player.getPlayerState || !INITIAL_STATE.tracks.length) return;
   playing ? player.pauseVideo() : player.playVideo();
 }
-function prev() { if (state.tracks.length) select((cur - 1 + state.tracks.length) % state.tracks.length, true); }
-function next() { if (state.tracks.length) select((cur + 1) % state.tracks.length, true); }
-
+function prev() { if (INITIAL_STATE.tracks.length) select((cur - 1 + INITIAL_STATE.tracks.length) % INITIAL_STATE.tracks.length, true); }
+function next() { if (INITIAL_STATE.tracks.length) select((cur + 1) % INITIAL_STATE.tracks.length, true); }
 function seek(e) {
   if (!player || !player.getDuration) return;
-  const dur = player.getDuration();
-  if (!dur) return;
-  const rect = e.currentTarget.getBoundingClientRect();
-  const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-  player.seekTo(dur * ratio, true);
+  const dur = player.getDuration(); if (!dur) return;
+  const r = e.currentTarget.getBoundingClientRect();
+  player.seekTo(dur * Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), true);
 }
-
 function startProgress() {
   clearInterval(timer);
   timer = setInterval(() => {
     if (!player || !player.getCurrentTime || !player.getDuration) return;
     const dur = player.getDuration();
-    const curT = player.getCurrentTime();
-    document.getElementById('progFill').style.width = dur > 0 ? `${(curT / dur) * 100}%` : '35%';
+    document.getElementById('progFill').style.width = dur > 0 ? (player.getCurrentTime() / dur) * 100 + '%' : '0%';
   }, 500);
 }
-
 function render() {
-  document.getElementById('uiStatus').textContent = playing ? 'now playing' : `${state.tracks.length} tracks`;
+  document.getElementById('uiStatus').textContent = playing ? 'now playing' : INITIAL_STATE.tracks.length + ' tracks';
   document.getElementById('playBtn').textContent = playing ? '❚❚' : '▶';
-
-  const active = state.tracks[cur];
-  const mpCov = document.getElementById('mpCover');
+  const active = INITIAL_STATE.tracks[cur];
   if (active) {
-    mpCov.innerHTML = `<img src="https://i.ytimg.com/vi/${active.id}/mqdefault.jpg" alt="" />`;
+    document.getElementById('mpCover').innerHTML = '<img src="https://i.ytimg.com/vi/' + active.id + '/mqdefault.jpg" alt="" />';
     document.getElementById('mpTitle').textContent = active.title;
     document.getElementById('mpSub').textContent = active.sub;
-  } else {
-    mpCov.innerHTML = '♪';
-    document.getElementById('mpTitle').textContent = 'Empty';
-    document.getElementById('mpSub').textContent = 'Press + to add music';
   }
-
-  const feed = document.getElementById('feed');
-  if (!state.tracks.length) {
-    feed.innerHTML = `
-      <div class="item" onclick="toggleDrawer()">
-        <div class="orb">♪</div>
-        <div class="t-body">
-          <div class="t-name">No tracks yet</div>
-          <div class="t-sub">Press + in the player bar below</div>
-        </div>
-      </div>`;
-    return;
-  }
-
-  feed.innerHTML = state.tracks.map((t, i) => `
-    <div class="item ${i === cur ? 'active' : ''}" onclick="select(${i}, true)">
-      <div class="idx">${i === cur && playing ? '♪' : i + 1}</div>
-      <div class="orb"><img src="https://i.ytimg.com/vi/${t.id}/mqdefault.jpg" alt="" /></div>
-      <div class="t-body">
-        <div class="t-name">${t.title}</div>
-        <div class="t-sub">${t.sub}</div>
-      </div>
-      <div class="t-acts">
-        <button class="mini" onclick="rename(event,${i})" title="Edit">✎</button>
-        <button class="mini" onclick="del(event,${i})" title="Remove">✕</button>
-      </div>
-    </div>
-  `).join('');
+  document.getElementById('feed').innerHTML = INITIAL_STATE.tracks.map((t, i) =>
+    '<div class="item ' + (i === cur ? 'active' : '') + '" onclick="select(' + i + ', true)">' +
+      '<div class="idx">' + (i === cur && playing ? '♪' : i + 1) + '</div>' +
+      '<div class="orb"><img src="https://i.ytimg.com/vi/' + t.id + '/mqdefault.jpg" alt="" /></div>' +
+      '<div class="t-body"><div class="t-name">' + t.title + '</div><div class="t-sub">' + t.sub + '</div></div>' +
+    '</div>'
+  ).join('');
 }
-
 function onYouTubeIframeAPIReady() {
   player = new YT.Player('yt-player', {
     height: '1', width: '1',
-    videoId: state.tracks[0]?.id || 'jfKfPfyJRdk',
+    videoId: INITIAL_STATE.tracks[0]?.id || '',
     playerVars: { playsinline: 1 },
     events: {
       onStateChange: (e) => {
-        playing = (e.data === YT.PlayerState.PLAYING);
+        playing = e.data === YT.PlayerState.PLAYING;
         render();
-        if (playing) startProgress();
-        else clearInterval(timer);
+        playing ? startProgress() : clearInterval(timer);
         if (e.data === YT.PlayerState.ENDED) next();
       }
     }
   });
 }
-
-function copyHtml() {
-  // 현재 선택된 색상이 반영된 상태로 전체 HTML 복사
-  const clone = document.documentElement.cloneNode(true);
-  const styleEl = clone.querySelector('style');
-  styleEl.textContent = styleEl.textContent
-    .replace(/--accent:\s*#[0-9a-fA-F]{6};/, `--accent: ${state.accent};`)
-    .replace(/--accent-sub:\s*#[0-9a-fA-F]{6};/, `--accent-sub: ${state.accentSub};`);
-  navigator.clipboard?.writeText('<!DOCTYPE html>\n' + clone.outerHTML);
-  alert('현재 색상이 반영된 HTML 코드가 복사되었어요!');
-}
-
-document.getElementById('cfgTitle').value = state.title;
-applyColors();
-sync();
 render();
 </script>
-
-
 </body></html>
