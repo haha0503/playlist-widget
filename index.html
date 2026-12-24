@@ -181,12 +181,12 @@
 
   .prog-track {
     width: 100%; height: 3px; background: #F0F0F3; border-radius: 999px;
-    margin-top: 9px; overflow: hidden; cursor: pointer;
+    margin-top: 9px; overflow: hidden;
   }
   .prog-fill {
     width: 0%; height: 100%;
     background: linear-gradient(90deg, var(--accent), var(--accent-sub));
-    border-radius: 999px; transition: width .25s linear;
+    border-radius: 999px; transition: width .35s ease;
   }
 
   /* 글씨 대신 들어간 자잘한 점 3개 토글 */
@@ -207,12 +207,12 @@
   }
   .dots-mini.open span:nth-child(2) { background: var(--accent-sub); opacity: 1; }
 
-  /* 노션 임베드 재생 보완용 도크 (기본 접힘, 점 3개로 토글 가능) */
+  /* 순수 iframe 직삽입 도크 (회색 멈춤 방지) */
   .yt-dock {
     position: relative;
     display: none;
     width: 100%;
-    height: 144px;
+    height: 152px;
     border-radius: 18px;
     overflow: hidden;
     border: 1px solid var(--line);
@@ -241,7 +241,7 @@
     <div>
       <div class="top-meta">
         <span class="pl-title" id="uiTitle">Playlist</span>
-        <span class="pl-count" id="uiStatus">3 tracks</span>
+        <span class="pl-count" id="uiStatus">player open</span>
       </div>
       <div class="feed" id="feed">
     <div class="item " onclick="select(0, true)">
@@ -256,20 +256,20 @@
   
     <div class="item " onclick="select(1, true)">
       <div class="idx">2</div>
-      <div class="orb"><img src="https://i.ytimg.com/vi/FoAtSdLv5bU/mqdefault.jpg" alt=""></div>
+      <div class="orb"><img src="https://i.ytimg.com/vi/vxUospjI1uA/mqdefault.jpg" alt=""></div>
       <div class="t-body">
-        <div class="t-name">disillusion</div>
-        <div class="t-sub">Tainaka Sachi - Topic</div>
+        <div class="t-name">アンインストール</div>
+        <div class="t-sub">Chiaki Ishikawa - Topic</div>
       </div>
       
     </div>
   
     <div class="item active" onclick="select(2, true)">
-      <div class="idx">3</div>
-      <div class="orb"><img src="https://i.ytimg.com/vi/vxUospjI1uA/mqdefault.jpg" alt=""></div>
+      <div class="idx">♪</div>
+      <div class="orb"><img src="https://i.ytimg.com/vi/Rto_mwB9c8w/mqdefault.jpg" alt=""></div>
       <div class="t-body">
-        <div class="t-name">アンインストール</div>
-        <div class="t-sub">Chiaki Ishikawa - Topic</div>
+        <div class="t-name">Shangri-La</div>
+        <div class="t-sub">angela - Topic</div>
       </div>
       
     </div>
@@ -281,20 +281,20 @@
 
       <div class="mini-player">
         <div class="mp-top">
-          <div class="mp-cover" id="mpCover"><img src="https://i.ytimg.com/vi/vxUospjI1uA/mqdefault.jpg" alt=""></div>
+          <div class="mp-cover" id="mpCover"><img src="https://i.ytimg.com/vi/Rto_mwB9c8w/mqdefault.jpg" alt=""></div>
           <div class="mp-info">
-            <div class="mp-title" id="mpTitle">アンインストール</div>
-            <div class="mp-sub" id="mpSub">Chiaki Ishikawa - Topic</div>
+            <div class="mp-title" id="mpTitle">Shangri-La</div>
+            <div class="mp-sub" id="mpSub">angela - Topic</div>
           </div>
           <div class="mp-ctrls">
             <button class="mbtn" onclick="prev()" title="Prev">‹</button>
-            <button class="mbtn play" id="playBtn" onclick="toggle()" title="Play">▶</button>
+            <button class="mbtn play" id="playBtn" onclick="toggle()" title="Play">❚❚</button>
             <button class="mbtn" onclick="next()" title="Next">›</button>
             
           </div>
         </div>
-        <div class="prog-track" onclick="seek(event)">
-          <div class="prog-fill" id="progFill"></div>
+        <div class="prog-track">
+          <div class="prog-fill" id="progFill" style="width: 100%;"></div>
         </div>
       </div>
     </div>
@@ -303,137 +303,47 @@
       <span></span><span></span><span></span>
     </button>
 
-    <div class="yt-dock" id="ytDock"><a class="ext-chip" id="extLink" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" aria-label="Open original">↗</a><div id="yt-player"></div></div>
+    <div class="yt-dock" id="ytDock"><a class="ext-chip" id="extLink" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" aria-label="Open original">↗</a><div id="yt-frame-wrap" style="width:100%;height:100%;"></div></div>
   </main>
 
 
 
 
-
-<script src="https://www.youtube.com/iframe_api"></script>
 <script>
 const INITIAL_STATE = {
   title: "Playlist",
   accent: '#94CEF5',
   accentSub: '#C4B8F8',
-  tracks: [{"id":"1_FBtoxWZjA","title":"Hemisphere","sub":"Maaya Sakamoto - Topic"},{"id":"FoAtSdLv5bU","title":"disillusion","sub":"Tainaka Sachi - Topic"},{"id":"vxUospjI1uA","title":"アンインストール","sub":"Chiaki Ishikawa - Topic"}]
+  tracks: [{"id":"1_FBtoxWZjA","title":"Hemisphere","sub":"Maaya Sakamoto - Topic"},{"id":"vxUospjI1uA","title":"アンインストール","sub":"Chiaki Ishikawa - Topic"},{"id":"Rto_mwB9c8w","title":"Shangri-La","sub":"angela - Topic"}]
 };
-let cur = 0, player = null, playing = false, timer = null, apiReady = false, pendingAuto = false, dockRetries = 0;
+let cur = 0, isOpen = false;
 document.getElementById('uiTitle').textContent = INITIAL_STATE.title;
 
-function ensurePlayer() {
-  const dock = document.getElementById('ytDock');
-  const existingIframe = dock ? dock.querySelector('iframe') : null;
-  if (player && existingIframe) return;
-
-  if (!apiReady || typeof YT === 'undefined' || !YT.Player || !dock || !dock.classList.contains('open')) {
-    if (dockRetries < 25) {
-      dockRetries++;
-      setTimeout(ensurePlayer, 250);
-    }
-    return;
-  }
-
-  player = null;
-  const activeId = INITIAL_STATE.tracks[cur]?.id || '';
-  dock.innerHTML =
-    '<a class="ext-chip" id="extLink" href="' +
-    (activeId ? 'https://www.youtube.com/watch?v=' + activeId : 'https://www.youtube.com') +
-    '" target="_blank" rel="noopener noreferrer" aria-label="Open original">↗</a><div id="yt-player"></div>';
-
-  const isHttp = /^https?:$/.test(window.location.protocol);
-  const vars = { playsinline: 1, rel: 0 };
-  if (isHttp && window.location.origin && window.location.origin !== 'null') {
-    vars.origin = window.location.origin;
-  }
-
-  player = new YT.Player('yt-player', {
-    height: '144', width: '312',
-    videoId: activeId,
-    playerVars: vars,
-    events: {
-      onReady: (e) => {
-        dockRetries = 0;
-        if (pendingAuto && INITIAL_STATE.tracks[cur]) {
-          pendingAuto = false;
-          try { e.target.loadVideoById(INITIAL_STATE.tracks[cur].id); } catch {}
-        }
-      },
-      onStateChange: (e) => {
-        playing = e.data === YT.PlayerState.PLAYING;
-        render();
-        playing ? startProgress() : clearInterval(timer);
-        if (e.data === YT.PlayerState.ENDED) next();
-      },
-      onError: () => {
-        setDockOpen(true);
-      }
-    }
-  });
-
-  setTimeout(() => {
-    if (!dock.querySelector('iframe') && dockRetries < 25) {
-      dockRetries++;
-      player = null;
-      ensurePlayer();
-    }
-  }, 1200);
+function mountFrame(auto = false) {
+  const wrap = document.getElementById('yt-frame-wrap');
+  const active = INITIAL_STATE.tracks[cur];
+  if (!wrap) return;
+  if (!active) { wrap.innerHTML = ''; return; }
+  const src = 'https://www.youtube.com/embed/' + active.id + '?playsinline=1&rel=0' + (auto ? '&autoplay=1' : '');
+  wrap.innerHTML = '<iframe src="' + src + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
 }
-function setDockOpen(open) {
+function setDockOpen(open, auto = false) {
+  isOpen = open;
   document.getElementById('ytDock').classList.toggle('open', open);
   document.getElementById('dockOrb').classList.toggle('open', open);
-  if (open) {
-    dockRetries = 0;
-    ensurePlayer();
-  }
+  if (open) mountFrame(auto);
+  render();
 }
-function toggleDock() {
-  setDockOpen(!document.getElementById('ytDock').classList.contains('open'));
-}
-function select(i, auto = true) {
-  cur = i; render();
-  const t = INITIAL_STATE.tracks[cur];
-  if (!t) return;
-  if (player && player.loadVideoById) {
-    auto ? player.loadVideoById(t.id) : player.cueVideoById(t.id);
-  } else {
-    pendingAuto = auto;
-    setDockOpen(true);
-  }
-}
-function toggle() {
-  if (!INITIAL_STATE.tracks.length) return;
-  if (!player || !player.getPlayerState) {
-    pendingAuto = true;
-    setDockOpen(true);
-    return;
-  }
-  if (playing) {
-    player.pauseVideo();
-  } else {
-    try { player.playVideo(); } catch {}
-    setTimeout(() => { if (!playing) setDockOpen(true); }, 600);
-  }
-}
+function toggleDock() { setDockOpen(!isOpen, false); }
+function select(i, auto = true) { cur = i; setDockOpen(true, auto); }
+function toggle() { if (INITIAL_STATE.tracks.length) setDockOpen(!isOpen, !isOpen); }
 function prev() { if (INITIAL_STATE.tracks.length) select((cur - 1 + INITIAL_STATE.tracks.length) % INITIAL_STATE.tracks.length, true); }
 function next() { if (INITIAL_STATE.tracks.length) select((cur + 1) % INITIAL_STATE.tracks.length, true); }
-function seek(e) {
-  if (!player || !player.getDuration) return;
-  const dur = player.getDuration(); if (!dur) return;
-  const r = e.currentTarget.getBoundingClientRect();
-  player.seekTo(dur * Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), true);
-}
-function startProgress() {
-  clearInterval(timer);
-  timer = setInterval(() => {
-    if (!player || !player.getCurrentTime || !player.getDuration) return;
-    const dur = player.getDuration();
-    document.getElementById('progFill').style.width = dur > 0 ? (player.getCurrentTime() / dur) * 100 + '%' : '0%';
-  }, 500);
-}
+
 function render() {
-  document.getElementById('uiStatus').textContent = playing ? 'now playing' : INITIAL_STATE.tracks.length + ' tracks';
-  document.getElementById('playBtn').textContent = playing ? '❚❚' : '▶';
+  document.getElementById('uiStatus').textContent = isOpen && INITIAL_STATE.tracks.length ? 'player open' : INITIAL_STATE.tracks.length + ' tracks';
+  document.getElementById('playBtn').textContent = isOpen && INITIAL_STATE.tracks.length ? '❚❚' : '▶';
+  document.getElementById('progFill').style.width = INITIAL_STATE.tracks.length ? ((cur + 1) / INITIAL_STATE.tracks.length) * 100 + '%' : '0%';
   const active = INITIAL_STATE.tracks[cur];
   const extLink = document.getElementById('extLink');
   if (active) {
@@ -444,14 +354,11 @@ function render() {
   }
   document.getElementById('feed').innerHTML = INITIAL_STATE.tracks.map((t, i) =>
     '<div class="item ' + (i === cur ? 'active' : '') + '" onclick="select(' + i + ', true)">' +
-      '<div class="idx">' + (i === cur && playing ? '♪' : i + 1) + '</div>' +
+      '<div class="idx">' + (i === cur && isOpen ? '♪' : i + 1) + '</div>' +
       '<div class="orb"><img src="https://i.ytimg.com/vi/' + t.id + '/mqdefault.jpg" alt="" /></div>' +
       '<div class="t-body"><div class="t-name">' + t.title + '</div><div class="t-sub">' + t.sub + '</div></div>' +
     '</div>'
   ).join('');
-}
-function onYouTubeIframeAPIReady() {
-  apiReady = true;
 }
 render();
 </script>
